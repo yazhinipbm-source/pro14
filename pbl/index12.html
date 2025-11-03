@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaLearn - Language Flashcards</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .app-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: 600px;
+        }
+
+        @media (max-width: 900px) {
+            .app-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 25px;
+            border-right: 1px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            color: #4A00E0;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .language-selector {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .language-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .language-option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .language-option:hover {
+            border-color: #4A00E0;
+            transform: translateY(-2px);
+        }
+
+        .language-option.selected {
+            border-color: #4A00E0;
+            background: #e6f0ff;
+        }
+
+        .language-flag {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .language-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .progress-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .progress-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4A00E0;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #4A00E0, #8E2DE2);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .deck-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .decks-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .deck-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid #4A00E0;
+        }
+
+        .deck-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .deck-item.active {
+            background: #e6f0ff;
+            border-left-color: #8E2DE2;
+        }
+
+        .deck-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .deck-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+
+        .new-deck-btn {
+            background: #4A00E0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .new-deck-btn:hover {
+            background: #3a00b0;
+        }
+
+        .flashcard-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .flashcard {
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #4A00E0, #8E2DE2);
+            color: white;
+        }
+
+        .card-back {
+            background: white;
+            color: #333;
+            transform: rotateY(180deg);
+            border: 2px solid #e9ecef;
+        }
+
+        .card-text {
+            font-size: 2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .card-hint {
+            font-size: 1rem;
+            opacity: 0.8;
+            text-align: center;
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .speak-btn {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #dee2e6;
+        }
+
+        .speak-btn:hover {
+            background: #e9ecef;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .difficulty-btn {
+            flex: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .again-btn {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .again-btn:hover {
+            background: #c0392b;
+        }
+
+        .hard-btn {
+            background: #e67e22;
+            color: white;
+        }
+
+        .hard-btn:hover {
+            background: #d35400;
+        }
+
+        .good-btn {
+            background: #3498db;
+            color: white;
+        }
+
+        .good-btn:hover {
+            background: #2980b9;
+        }
+
+        .easy-btn {
+            background: #2ecc71;
+            color: white;
+        }
+
+        .easy-btn:hover {
+            background: #27ae60;
+        }
+
+        .session-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4A00E0;
+        }
+
+        .add-card-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .add-card-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #495057;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #4A00E0;
+        }
+
+        .add-card-btn {
+            background: #4A00E0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .add-card-btn:hover {
+            background: #3a00b0;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+
+        /* Animation for correct/incorrect */
+        @keyframes correct {
+            0% { background: #2ecc71; }
+            50% { background: #27ae60; }
+            100% { background: linear-gradient(135deg, #4A00E0, #8E2DE2); }
+        }
+
+        @keyframes incorrect {
+            0% { background: #e74c3c; }
+            50% { background: #c0392b; }
+            100% { background: linear-gradient(135deg, #4A00E0, #8E2DE2); }
+        }
+
+        .correct {
+            animation: correct 0.5s ease;
+        }
+
+        .incorrect {
+            animation: incorrect 0.5s ease;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .add-card-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .language-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .difficulty-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .difficulty-btn {
+                flex: 1 1 45%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-language"></i> LinguaLearn</h1>
+            <p class="subtitle">Master languages with smart flashcards and spaced repetition</p>
+        </header>
+        
+        <div class="app-content">
+            <div class="sidebar">
+                <div class="language-selector">
+                    <h2 class="section-title">
+                        <i class="fas fa-globe"></i> Language
+                    </h2>
+                    <div class="language-options">
+                        <div class="language-option selected" data-lang="spanish">
+                            <div class="language-flag">🇪🇸</div>
+                            <div class="language-name">Spanish</div>
+                        </div>
+                        <div class="language-option" data-lang="french">
+                            <div class="language-flag">🇫🇷</div>
+                            <div class="language-name">French</div>
+                        </div>
+                        <div class="language-option" data-lang="german">
+                            <div class="language-flag">🇩🇪</div>
+                            <div class="language-name">German</div>
+                        </div>
+                        <div class="language-option" data-lang="japanese">
+                            <div class="language-flag">🇯🇵</div>
+                            <div class="language-name">Japanese</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="progress-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-chart-line"></i> Progress
+                    </h2>
+                    <div class="progress-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="cards-learned">0</div>
+                            <div class="stat-label">Cards Learned</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="mastery-level">0%</div>
+                            <div class="stat-label">Mastery</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="deck-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-layer-group"></i> Decks
+                    </h2>
+                    <div class="decks-list" id="decks-list">
+                        <!-- Decks will be added here -->
+                    </div>
+                    <button class="new-deck-btn" id="new-deck-btn">
+                        <i class="fas fa-plus"></i> New Deck
+                    </button>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div class="flashcard-container">
+                    <div class="flashcard" id="flashcard">
+                        <div class="card-face card-front">
+                            <div class="card-icon">
+                                <i class="fas fa-question"></i>
+                            </div>
+                            <div class="card-text" id="card-front-text">Hello</div>
+                            <div class="card-hint">Click to flip</div>
+                        </div>
+                        <div class="card-face card-back">
+                            <div class="card-text" id="card-back-text">Hola</div>
+                            <div class="card-hint" id="card-back-hint">Spanish</div>
+                            <div class="card-actions">
+                                <button class="action-btn speak-btn" id="speak-btn">
+                                    <i class="fas fa-volume-up"></i> Speak
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="difficulty-buttons">
+                        <button class="difficulty-btn again-btn" data-difficulty="again">
+                            <i class="fas fa-redo"></i> Again
+                        </button>
+                        <button class="difficulty-btn hard-btn" data-difficulty="hard">
+                            <i class="fas fa-hourglass-half"></i> Hard
+                        </button>
+                        <button class="difficulty-btn good-btn" data-difficulty="good">
+                            <i class="fas fa-check"></i> Good
+                        </button>
+                        <button class="difficulty-btn easy-btn" data-difficulty="easy">
+                            <i class="fas fa-bolt"></i> Easy
+                        </button>
+                    </div>
+                    
+                    <div class="session-info">
+                        <div class="info-item">
+                            <div class="info-label">Due Cards</div>
+                            <div class="info-value" id="due-cards">0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Session</div>
+                            <div class="info-value" id="session-progress">0/0</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Streak</div>
+                            <div class="info-value" id="streak">0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="add-card-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-plus-circle"></i> Add New Card
+                    </h2>
+                    <div class="add-card-form">
+                        <div class="form-group">
+                            <label for="front-text">Front (Your Language)</label>
+                            <input type="text" id="front-text" placeholder="Enter word or phrase">
+                        </div>
+                        <div class="form-group">
+                            <label for="back-text">Back (Target Language)</label>
+                            <input type="text" id="back-text" placeholder="Enter translation">
+                        </div>
+                        <div class="form-group">
+                            <label for="card-deck">Deck</label>
+                            <select id="card-deck">
+                                <!-- Options will be added by JavaScript -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="card-hint">Hint (Optional)</label>
+                            <input type="text" id="card-hint" placeholder="Add a hint">
+                        </div>
+                        <button class="add-card-btn" id="add-card-btn">
+                            <i class="fas fa-save"></i> Add Card
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Spaced repetition system helps you remember vocabulary more effectively</p>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const languageOptions = document.querySelectorAll('.language-option');
+        const cardsLearnedEl = document.getElementById('cards-learned');
+        const masteryLevelEl = document.getElementById('mastery-level');
+        const progressFillEl = document.getElementById('progress-fill');
+        const decksList = document.getElementById('decks-list');
+        const newDeckBtn = document.getElementById('new-deck-btn');
+        const flashcard = document.getElementById('flashcard');
+        const cardFrontText = document.getElementById('card-front-text');
+        const cardBackText = document.getElementById('card-back-text');
+        const cardBackHint = document.getElementById('card-back-hint');
+        const speakBtn = document.getElementById('speak-btn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        const dueCardsEl = document.getElementById('due-cards');
+        const sessionProgressEl = document.getElementById('session-progress');
+        const streakEl = document.getElementById('streak');
+        const frontTextInput = document.getElementById('front-text');
+        const backTextInput = document.getElementById('back-text');
+        const cardDeckSelect = document.getElementById('card-deck');
+        const cardHintInput = document.getElementById('card-hint');
+        const addCardBtn = document.getElementById('add-card-btn');
+
+        // App state
+        let currentLanguage = 'spanish';
+        let currentDeck = null;
+        let currentCardIndex = 0;
+        let sessionCards = [];
+        let isFlipped = false;
+
+        // Sample data
+        let decks = [
+            {
+                id: 1,
+                name: 'Basic Vocabulary',
+                language: 'spanish',
+                cardCount: 15,
+                mastered: 5
+            },
+            {
+                id: 2,
+                name: 'Food & Dining',
+                language: 'spanish',
+                cardCount: 12,
+                mastered: 3
+            },
+            {
+                id: 3,
+                name: 'Travel Phrases',
+                language: 'spanish',
+                cardCount: 20,
+                mastered: 8
+            }
+        ];
+
+        let cards = [
+            { id: 1, deckId: 1, front: 'Hello', back: 'Hola', hint: 'Greeting', difficulty: 'new', nextReview: null },
+            { id: 2, deckId: 1, front: 'Goodbye', back: 'Adiós', hint: 'Farewell', difficulty: 'good', nextReview: new Date(Date.now() + 86400000) },
+            { id: 3, deckId: 1, front: 'Thank you', back: 'Gracias', hint: 'Gratitude', difficulty: 'easy', nextReview: new Date(Date.now() + 259200000) },
+            { id: 4, deckId: 1, front: 'Please', back: 'Por favor', hint: 'Politeness', difficulty: 'hard', nextReview: new Date(Date.now() + 43200000) },
+            { id: 5, deckId: 2, front: 'Water', back: 'Agua', hint: 'Beverage', difficulty: 'good', nextReview: new Date(Date.now() + 86400000) },
+            { id: 6, deckId: 2, front: 'Bread', back: 'Pan', hint: 'Food', difficulty: 'new', nextReview: null }
+        ];
+
+        // Initialize the app
+        function init() {
+            loadData();
+            renderDecks();
+            renderDeckOptions();
+            updateProgress();
+            startSession();
+            
+            // Event listeners
+            languageOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    selectLanguage(option.getAttribute('data-lang'));
+                });
+            });
+            
+            newDeckBtn.addEventListener('click', createNewDeck);
+            flashcard.addEventListener('click', flipCard);
+            speakBtn.addEventListener('click', speakText);
+            
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const difficulty = e.currentTarget.getAttribute('data-difficulty');
+                    rateCard(difficulty);
+                });
+            });
+            
+            addCardBtn.addEventListener('click', addNewCard);
+        }
+
+        // Select language
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update UI
+            languageOptions.forEach(option => {
+                option.classList.remove('selected');
+                if (option.getAttribute('data-lang') === lang) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // Filter decks for selected language
+            renderDecks();
+            updateProgress();
+        }
+
+        // Render decks list
+        function renderDecks() {
+            decksList.innerHTML = '';
+            
+            const languageDecks = decks.filter(deck => deck.language === currentLanguage);
+            
+            if (languageDecks.length === 0) {
+                decksList.innerHTML = `
+                    <div style="text-align: center; color: #6c757d; padding: 30px;">
+                        <i class="fas fa-layer-group" style="font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5;"></i>
+                        <p>No decks for ${currentLanguage}. Create your first deck!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            languageDecks.forEach(deck => {
+                const deckEl = document.createElement('div');
+                deckEl.className = `deck-item ${deck.id === currentDeck?.id ? 'active' : ''}`;
+                deckEl.setAttribute('data-id', deck.id);
+                
+                const progressPercent = deck.cardCount > 0 ? Math.round((deck.mastered / deck.cardCount) * 100) : 0;
+                
+                deckEl.innerHTML = `
+                    <div class="deck-name">${deck.name}</div>
+                    <div class="deck-info">
+                        <span>${deck.cardCount} cards</span>
+                        <span>${progressPercent}% mastered</span>
+                    </div>
+                `;
+                
+                deckEl.addEventListener('click', () => {
+                    selectDeck(deck);
+                });
+                
+                decksList.appendChild(deckEl);
+            });
+        }
+
+        // Render deck options for dropdown
+        function renderDeckOptions() {
+            cardDeckSelect.innerHTML = '';
+            
+            const languageDecks = decks.filter(deck => deck.language === currentLanguage);
+            
+            languageDecks.forEach(deck => {
+                const option = document.createElement('option');
+                option.value = deck.id;
+                option.textContent = deck.name;
+                cardDeckSelect.appendChild(option);
+            });
+            
+            // Select first deck by default
+            if (languageDecks.length > 0 && !currentDeck) {
+                currentDeck = languageDecks[0];
+                cardDeckSelect.value = currentDeck.id;
+            }
+        }
+
+        // Select deck
+        function selectDeck(deck) {
+            currentDeck = deck;
+            renderDecks();
+            startSession();
+        }
+
+        // Create new deck
+        function createNewDeck() {
+            const deckName = prompt('Enter deck name:');
+            if (!deckName) return;
+            
+            const newDeck = {
+                id: Date.now(),
+                name: deckName,
+                language: currentLanguage,
+                cardCount: 0,
+                mastered: 0
+            };
+            
+            decks.push(newDeck);
+            saveData();
+            renderDecks();
+            renderDeckOptions();
+            
+            // Select the new deck
+            selectDeck(newDeck);
+        }
+
+        // Start a study session
+        function startSession() {
+            if (!currentDeck) return;
+            
+            // Get due cards for the current deck
+            const now = new Date();
+            sessionCards = cards.filter(card => 
+                card.deckId === currentDeck.id && 
+                (!card.nextReview || card.nextReview <= now)
+            );
+            
+            // If no due cards, show new cards
+            if (sessionCards.length === 0) {
+                sessionCards = cards.filter(card => 
+                    card.deckId === currentDeck.id && 
+                    card.difficulty === 'new'
+                );
+            }
+            
+            // Shuffle session cards
+            shuffleArray(sessionCards);
+            
+            currentCardIndex = 0;
+            isFlipped = false;
+            
+            updateSessionInfo();
+            showCurrentCard();
+        }
+
+        // Show current card
+        function showCurrentCard() {
+            if (sessionCards.length === 0) {
+                // No cards to study
+                cardFrontText.textContent = 'No cards to review';
+                cardBackText.textContent = 'Add more cards or come back later';
+                cardBackHint.textContent = '';
+                flashcard.classList.remove('flipped');
+                return;
+            }
+            
+            const card = sessionCards[currentCardIndex];
+            cardFrontText.textContent = card.front;
+            cardBackText.textContent = card.back;
+            cardBackHint.textContent = card.hint || '';
+            
+            // Reset card state
+            flashcard.classList.remove('flipped');
+            flashcard.classList.remove('correct');
+            flashcard.classList.remove('incorrect');
+            isFlipped = false;
+        }
+
+        // Flip card
+        function flipCard() {
+            if (sessionCards.length === 0) return;
+            
+            isFlipped = !isFlipped;
+            flashcard.classList.toggle('flipped', isFlipped);
+        }
+
+        // Speak text using Web Speech API
+        function speakText() {
+            if (!isFlipped || sessionCards.length === 0) return;
+            
+            const card = sessionCards[currentCardIndex];
+            const text = card.back;
+            const language = getLanguageCode(currentLanguage);
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = language;
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('Text-to-speech not supported in this browser');
+            }
+        }
+
+        // Get language code for speech synthesis
+        function getLanguageCode(language) {
+            const codes = {
+                'spanish': 'es-ES',
+                'french': 'fr-FR',
+                'german': 'de-DE',
+                'japanese': 'ja-JP'
+            };
+            return codes[language] || 'en-US';
+        }
+
+        // Rate card difficulty (spaced repetition algorithm)
+        function rateCard(difficulty) {
+            if (sessionCards.length === 0) return;
+            
+            const card = sessionCards[currentCardIndex];
+            
+            // Update card difficulty and schedule next review
+            card.difficulty = difficulty;
+            
+            // Simple spaced repetition intervals (in milliseconds)
+            const intervals = {
+                'again': 5 * 60 * 1000, // 5 minutes
+                'hard': 10 * 60 * 1000, // 10 minutes
+                'good': 24 * 60 * 60 * 1000, // 1 day
+                'easy': 3 * 24 * 60 * 60 * 1000 // 3 days
+            };
+            
+            card.nextReview = new Date(Date.now() + intervals[difficulty]);
+            
+            // Visual feedback
+            if (difficulty === 'again') {
+                flashcard.classList.add('incorrect');
+            } else {
+                flashcard.classList.add('correct');
+                
+                // Update mastered count if card was learned
+                if (difficulty === 'good' || difficulty === 'easy') {
+                    const deck = decks.find(d => d.id === card.deckId);
+                    if (deck) deck.mastered++;
+                }
+            }
+            
+            // Move to next card after a delay
+            setTimeout(() => {
+                currentCardIndex++;
+                
+                if (currentCardIndex >= sessionCards.length) {
+                    // Session completed
+                    sessionComplete();
+                } else {
+                    showCurrentCard();
+                }
+                
+                updateProgress();
+                updateSessionInfo();
+                saveData();
+            }, 1000);
+        }
+
+        // Session completed
+        function sessionComplete() {
+            cardFrontText.textContent = 'Session Complete!';
+            cardBackText.textContent = 'Great job! You reviewed all due cards.';
+            cardBackHint.textContent = '';
+            flashcard.classList.remove('flipped');
+            
+            // Update streak
+            const currentStreak = parseInt(streakEl.textContent) || 0;
+            streakEl.textContent = currentStreak + 1;
+        }
+
+        // Update session information
+        function updateSessionInfo() {
+            dueCardsEl.textContent = sessionCards.length;
+            sessionProgressEl.textContent = `${currentCardIndex}/${sessionCards.length}`;
+        }
+
+        // Update progress statistics
+        function updateProgress() {
+            const languageCards = cards.filter(card => {
+                const deck = decks.find(d => d.id === card.deckId);
+                return deck && deck.language === currentLanguage;
+            });
+            
+            const totalCards = languageCards.length;
+            const learnedCards = languageCards.filter(card => 
+                card.difficulty !== 'new' && card.difficulty !== 'again'
+            ).length;
+            
+            cardsLearnedEl.textContent = learnedCards;
+            
+            const masteryPercent = totalCards > 0 ? Math.round((learnedCards / totalCards) * 100) : 0;
+            masteryLevelEl.textContent = `${masteryPercent}%`;
+            progressFillEl.style.width = `${masteryPercent}%`;
+        }
+
+        // Add new card
+        function addNewCard() {
+            const front = frontTextInput.value.trim();
+            const back = backTextInput.value.trim();
+            const deckId = parseInt(cardDeckSelect.value);
+            const hint = cardHintInput.value.trim();
+            
+            if (!front || !back || !deckId) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const newCard = {
+                id: Date.now(),
+                deckId: deckId,
+                front: front,
+                back: back,
+                hint: hint,
+                difficulty: 'new',
+                nextReview: null
+            };
+            
+            cards.push(newCard);
+            
+            // Update deck card count
+            const deck = decks.find(d => d.id === deckId);
+            if (deck) {
+                deck.cardCount++;
+            }
+            
+            // Clear form
+            frontTextInput.value = '';
+            backTextInput.value = '';
+            cardHintInput.value = '';
+            
+            saveData();
+            updateProgress();
+            renderDecks();
+            
+            // If this is the current deck, refresh session
+            if (currentDeck && currentDeck.id === deckId) {
+                startSession();
+            }
+            
+            showNotification('Card added successfully!');
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4A00E0;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                transition: transform 0.3s, opacity 0.3s;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                notification.style.opacity = '0';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Utility function to shuffle array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            const data = {
+                decks: decks,
+                cards: cards,
+                currentLanguage: currentLanguage,
+                currentDeckId: currentDeck?.id
+            };
+            localStorage.setItem('linguaLearnData', JSON.stringify(data));
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const savedData = localStorage.getItem('linguaLearnData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                decks = data.decks || decks;
+                cards =
